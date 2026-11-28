@@ -1,0 +1,452 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>UC ONLINE COLMACO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Layout: una sola columna angosta pensada para el celular en el depósito.
+     Formulario arriba, código de barras en un recuadro blanco (zona de silencio) abajo. */
+  :root {
+    --bg: #edf0f3;
+    --surface: #ffffff;
+    --field: #ffffff;
+    --fg: #13202c;
+    --muted: #566676;
+    --line: #cfd7de;
+    --accent: #0b57d0;
+    --accent-fg: #ffffff;
+    --paper: #ffffff;
+    --ink: #000000;
+    --danger: #b3261e;
+    --credit: #6f7c88;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1720; --surface: #17222d; --field: #0f1720; --fg: #e8eef4; --muted: #93a4b4;
+      --line: #2b3a48; --accent: #7fb0ff; --accent-fg: #0b1620; --danger: #ffb4ab; --credit: #7d8d9c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1720; --surface: #17222d; --field: #0f1720; --fg: #e8eef4; --muted: #93a4b4;
+    --line: #2b3a48; --accent: #7fb0ff; --accent-fg: #0b1620; --danger: #ffb4ab; --credit: #7d8d9c;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font: 400 1rem/1.5 var(--font-sans);
+    padding-block: 1.5rem 2.5rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main {
+    max-width: 34rem;
+    margin: 0 auto;
+    display: grid;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 1.25rem;
+    /* La firma queda en la esquina inferior derecha aunque la pantalla sea alta. */
+    min-height: calc(100dvh - 4rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+  h1 {
+    font: 600 1.5rem/1.15 var(--font-sans);
+    letter-spacing: 0.04em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .lead { margin: 0.35rem 0 0; color: var(--muted); }
+
+  form, .result {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.1rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .field { display: grid; gap: 0.35rem; min-width: 0; }
+  label, .caption {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  input, select {
+    font: 500 1.05rem var(--font-mono);
+    color: var(--fg);
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  #uc { font-size: 1.6rem; letter-spacing: 0.06em; min-height: 58px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem; }
+  .hint { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+  .hint.err { color: var(--danger); font-weight: 500; }
+
+  button {
+    font: 600 1.05rem var(--font-sans);
+    min-height: 52px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+  }
+  .primary { background: var(--accent); color: var(--accent-fg); }
+  .secondary { background: transparent; color: var(--fg); border-color: var(--line); min-height: 44px; font-size: 0.95rem; }
+  :is(input, select, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .paper {
+    background: var(--paper);
+    border-radius: 6px;
+    padding: 1rem 0.5rem 0.75rem;
+    display: grid;
+    gap: 0.5rem;
+    justify-items: center;
+    overflow: hidden;
+  }
+  .bars-wrap { width: 100%; display: flex; justify-content: center; }
+  svg.bars { display: block; height: 150px; max-width: 100%; }
+  svg.bars rect { fill: var(--ink); }
+  .code-line {
+    font: 600 1.25rem/1.3 var(--font-mono);
+    letter-spacing: 0.12em;
+    color: #000;
+    text-align: center;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .code-line .fixed { color: #6b7782; font-weight: 500; }
+  .code-line .chk { text-decoration: underline; text-underline-offset: 4px; }
+  .legend { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+  .empty {
+    border: 1px dashed var(--line);
+    border-radius: 6px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: var(--muted);
+  }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+  .theme-btn { min-height: 40px; padding: 0.35rem 0.8rem; font-size: 0.85rem; white-space: nowrap; }
+  .credit { margin: 0; align-self: end; text-align: right; font-size: 0.75rem; color: var(--credit); }
+  .actions { display: grid; gap: 0.75rem; }
+
+  /* Pantalla completa para escanear: siempre blanco con barras negras, en modo día y noche. */
+  .scan {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    box-sizing: border-box;
+    background: var(--paper);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding-block: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .scan-bars { width: 100%; display: flex; justify-content: center; }
+  .scan-bars svg { display: block; height: min(55vh, 320px); max-width: 100%; }
+  .scan-bars svg rect { fill: var(--ink); }
+  .scan-code {
+    font: 600 clamp(1.1rem, 4.5vw, 2rem)/1.2 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-align: center;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .scan-hint { margin: 0; max-width: 30rem; text-align: center; font-size: 0.8125rem; opacity: 0.7; }
+  .scan-close {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    font: 600 0.95rem var(--font-sans);
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: filter 0.12s; }
+    button:hover { filter: brightness(1.08); }
+  }
+</style>
+
+<main>
+  <header>
+    <div class="topbar">
+      <h1>UC ONLINE COLMACO</h1>
+      <button id="theme" class="secondary theme-btn" type="button" aria-pressed="false">Modo noche</button>
+    </div>
+    <p class="lead">Ingresá el número de la UC que hay que escanear.</p>
+  </header>
+
+  <form id="form" novalidate>
+    <div class="field">
+      <label for="uc">Número de UC</label>
+      <input id="uc" name="uc" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Ej.: 1234" aria-describedby="msg">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="elig">Origen</label>
+        <select id="elig" name="elig"></select>
+      </div>
+      <div class="field">
+        <label for="ver">Dígito verificador</label>
+        <select id="ver" name="ver"></select>
+      </div>
+    </div>
+    <p id="msg" class="hint" aria-live="polite">Con "Aleatorio", cada vez que tocás Generar sale un verificador distinto.</p>
+    <button class="primary" type="submit">Generar código</button>
+  </form>
+
+  <section class="result" aria-live="polite">
+    <span class="caption">Código para escanear</span>
+    <div id="empty" class="empty">Todavía no hay código. Ingresá la UC y tocá Generar.</div>
+    <div id="shown" hidden>
+      <div class="paper">
+        <div class="bars-wrap" id="barsWrap"></div>
+        <div class="code-line" id="codeLine"></div>
+      </div>
+    </div>
+    <p id="legend" class="legend" hidden>Formato: prefijo del origen (gris) + UC + verificador (subrayado). Código 128.</p>
+    <div id="actions" class="actions" hidden>
+      <button id="full" class="primary" type="button">Pantalla completa para escanear</button>
+      <button id="copy" class="secondary" type="button">Copiar número</button>
+    </div>
+  </section>
+
+  <footer class="credit">Hecho por Franco Jerez</footer>
+</main>
+
+<div id="scan" class="scan" hidden role="dialog" aria-modal="true" aria-label="Código de barras en pantalla completa">
+  <button id="scanClose" class="scan-close" type="button">Cerrar</button>
+  <div id="scanBars" class="scan-bars"></div>
+  <div id="scanCode" class="scan-code"></div>
+  <p class="scan-hint">Poné el celular en horizontal para que el código salga más grande. Tocá la pantalla para cerrar.</p>
+</div>
+
+<script>
+/* ENCODER-START */
+// Anchos (barra, espacio, barra, ...) de cada símbolo Code 128, valores 0 a 106.
+const PATTERNS = [
+  "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+  "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+  "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+  "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+  "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+  "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+  "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+  "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+  "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+  "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+  "114131","311141","411131","211412","211214","211232","2331112"
+];
+const START_B = 104, START_C = 105, CODE_C = 99, STOP = 106;
+
+// Solo dígitos: Code C (2 dígitos por símbolo). Si la cantidad es impar,
+// el primer dígito va en Code B y se pasa a Code C para el resto.
+function encode128(digits) {
+  if (!/^\d+$/.test(digits)) throw new Error("Solo dígitos");
+  const codes = [];
+  let i = 0;
+  if (digits.length % 2 === 0) {
+    codes.push(START_C);
+  } else {
+    codes.push(START_B, digits.charCodeAt(0) - 32);
+    i = 1;
+    if (digits.length > 1) codes.push(CODE_C);
+  }
+  for (; i < digits.length; i += 2) codes.push(parseInt(digits.slice(i, i + 2), 10));
+  let sum = codes[0];
+  for (let k = 1; k < codes.length; k++) sum += k * codes[k];
+  codes.push(sum % 103, STOP);
+  return codes;
+}
+
+// Convierte los símbolos en barras: [x, ancho] en módulos, con 10 módulos de zona de silencio.
+function modulesOf(codes) {
+  const QUIET = 10;
+  let x = QUIET;
+  const rects = [];
+  for (const c of codes) {
+    let isBar = true;
+    for (const ch of PATTERNS[c]) {
+      const w = +ch;
+      if (isBar) rects.push([x, w]);
+      x += w;
+      isBar = !isBar;
+    }
+  }
+  return { rects, total: x + QUIET };
+}
+/* ENCODER-END */
+
+const $ = (id) => document.getElementById(id);
+const ucEl = $("uc"), eligEl = $("elig"), verEl = $("ver"), msg = $("msg");
+const DEFAULT_MSG = msg.textContent;
+let current = null;
+
+// Prefijo fijo de cada origen (va antes del número de UC).
+const ORIGINS = {
+  cdbb: { name: "CDBB", prefix: "9262700000" },
+  celsur: { name: "Celsur", prefix: "9262390000" },
+  cdr: { name: "CDR", prefix: "9262530000" }
+};
+Object.entries(ORIGINS).forEach(([key, o], i) => {
+  eligEl.add(new Option(o.name, key, i === 0, i === 0));
+});
+verEl.add(new Option("Aleatorio", "random", true, true));
+for (let d = 0; d <= 9; d++) verEl.add(new Option(String(d), String(d)));
+
+ucEl.addEventListener("input", () => {
+  const clean = ucEl.value.replace(/\D/g, "");
+  if (clean !== ucEl.value) ucEl.value = clean;
+});
+
+function setMsg(text, isError) {
+  msg.textContent = text;
+  msg.classList.toggle("err", !!isError);
+}
+
+function barsSvg(cls) {
+  const bars = current.rects
+    .map(([x, w]) => `<rect x="${x}" y="0" width="${w}" height="100"/>`)
+    .join("");
+  return `<svg class="${cls}" viewBox="0 0 ${current.total} 100" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="Código de barras Code 128 ${current.full}">${bars}</svg>`;
+}
+
+function generate(e) {
+  if (e) e.preventDefault();
+  const uc = ucEl.value;
+  if (!uc) {
+    setMsg("Ingresá el número de UC.", true);
+    ucEl.focus();
+    return;
+  }
+  setMsg(DEFAULT_MSG, false);
+  const ver = verEl.value === "random" ? String(Math.floor(Math.random() * 10)) : verEl.value;
+  const parts = { head: ORIGINS[eligEl.value].prefix, uc, ver };
+  const full = parts.head + parts.uc + parts.ver;
+
+  const { rects, total } = modulesOf(encode128(full));
+  current = { full, total, rects };
+  $("barsWrap").innerHTML = barsSvg("bars");
+  $("codeLine").innerHTML =
+    `<span class="fixed">${parts.head}</span>${parts.uc}<span class="chk">${parts.ver}</span>`;
+
+  $("empty").hidden = true;
+  $("shown").hidden = false;
+  $("legend").hidden = false;
+  $("actions").hidden = false;
+  fit();
+  // En el celular: cerrar el teclado y llevar el código a la vista.
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  $("shown").scrollIntoView({ block: "center" });
+}
+
+// Ancho entero de píxeles por módulo para que las barras salgan nítidas en pantalla.
+function fit() {
+  if (!current) return;
+  const svg = document.querySelector("svg.bars");
+  const avail = $("barsWrap").clientWidth;
+  if (!svg || !avail) return;
+  const mw = avail >= current.total ? Math.floor(avail / current.total) : avail / current.total;
+  svg.setAttribute("width", String(Math.round(current.total * mw * 100) / 100));
+}
+
+// Modo noche: sigue al sistema hasta que se toca el botón; después recuerda la elección.
+const root = document.documentElement;
+const themeBtn = $("theme");
+function activeTheme() {
+  return root.getAttribute("data-theme") ||
+    (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
+function syncThemeBtn() {
+  const dark = activeTheme() === "dark";
+  themeBtn.textContent = dark ? "Modo día" : "Modo noche";
+  themeBtn.setAttribute("aria-pressed", String(dark));
+}
+try {
+  const saved = localStorage.getItem("uc-theme");
+  if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+} catch (err) { /* sin almacenamiento: queda el tema del sistema */ }
+themeBtn.addEventListener("click", () => {
+  const next = activeTheme() === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", next);
+  try { localStorage.setItem("uc-theme", next); } catch (err) { /* opcional */ }
+  syncThemeBtn();
+});
+syncThemeBtn();
+
+// Pantalla completa: código grande, fondo blanco y pantalla encendida mientras se escanea.
+let wake = null;
+function fitBig() {
+  if (!current) return;
+  const svg = document.querySelector(".scan-bars svg");
+  const avail = $("scanBars").clientWidth;
+  if (!svg || !avail) return;
+  const mw = avail >= current.total ? Math.floor(avail / current.total) : avail / current.total;
+  svg.setAttribute("width", String(Math.round(current.total * mw * 100) / 100));
+}
+async function openScan() {
+  if (!current) return;
+  $("scanBars").innerHTML = barsSvg("bars-big");
+  $("scanCode").textContent = current.full;
+  $("scan").hidden = false;
+  document.body.style.overflow = "hidden";
+  fitBig();
+  try { wake = await navigator.wakeLock.request("screen"); } catch (err) { wake = null; }
+}
+function closeScan() {
+  $("scan").hidden = true;
+  document.body.style.overflow = "";
+  if (wake) { wake.release().catch(() => {}); wake = null; }
+}
+$("full").addEventListener("click", openScan);
+$("scan").addEventListener("click", closeScan);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("scan").hidden) closeScan();
+});
+window.addEventListener("resize", () => { if (!$("scan").hidden) fitBig(); });
+
+$("form").addEventListener("submit", generate);
+window.addEventListener("resize", fit);
+
+$("copy").addEventListener("click", () => {
+  if (!current) return;
+  const btn = $("copy");
+  const done = () => {
+    btn.textContent = "Copiado";
+    setTimeout(() => { btn.textContent = "Copiar número"; }, 1500);
+  };
+  const fallback = () => {
+    const range = document.createRange();
+    range.selectNodeContents($("codeLine"));
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  };
+  try {
+    navigator.clipboard.writeText(current.full).then(done).catch(fallback);
+  } catch (err) {
+    fallback();
+  }
+});
+</script>
+
+</body></html>
