@@ -223,7 +223,7 @@
         <div class="code-line" id="codeLine"></div>
       </div>
     </div>
-    <p id="legend" class="legend" hidden>Formato: prefijo del origen (gris) + UC + verificador (subrayado). Código 128.</p>
+    <p id="legend" class="legend" hidden>Formato: prefijo del origen + ceros hasta completar 7 dígitos de UC (gris) + UC + verificador (subrayado). Código 128.</p>
     <div id="actions" class="actions" hidden>
       <button id="full" class="primary" type="button">Pantalla completa para escanear</button>
       <button id="copy" class="secondary" type="button">Copiar número</button>
@@ -305,8 +305,14 @@ let current = null;
 const ORIGINS = {
   cdbb: { name: "CDBB", prefix: "9262700000" },
   celsur: { name: "Celsur", prefix: "9262390000" },
-  cdr: { name: "CDR", prefix: "9262530000" }
+  cdr: { name: "CDR", prefix: "9262530000" },
+  cipo: { name: "Cipo", prefix: "9262760000" },
+  donpedro: { name: "Don Pedro", prefix: "9262580000" },
+  hogar: { name: "Hogar", prefix: "9262460000" },
+  fyh: { name: "FyH", prefix: "9262430000" }
 };
+// La UC ocupa siempre 7 dígitos: si tiene menos, se completa con ceros a la izquierda.
+const UC_DIGITS = 7;
 Object.entries(ORIGINS).forEach(([key, o], i) => {
   eligEl.add(new Option(o.name, key, i === 0, i === 0));
 });
@@ -340,14 +346,15 @@ function generate(e) {
   }
   setMsg(DEFAULT_MSG, false);
   const ver = verEl.value === "random" ? String(Math.floor(Math.random() * 10)) : verEl.value;
-  const parts = { head: ORIGINS[eligEl.value].prefix, uc, ver };
-  const full = parts.head + parts.uc + parts.ver;
+  const pad = "0".repeat(Math.max(0, UC_DIGITS - uc.length));
+  const parts = { head: ORIGINS[eligEl.value].prefix, pad, uc, ver };
+  const full = parts.head + parts.pad + parts.uc + parts.ver;
 
   const { rects, total } = modulesOf(encode128(full));
   current = { full, total, rects };
   $("barsWrap").innerHTML = barsSvg("bars");
   $("codeLine").innerHTML =
-    `<span class="fixed">${parts.head}</span>${parts.uc}<span class="chk">${parts.ver}</span>`;
+    `<span class="fixed">${parts.head}${parts.pad}</span>${parts.uc}<span class="chk">${parts.ver}</span>`;
 
   $("empty").hidden = true;
   $("shown").hidden = false;
